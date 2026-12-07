@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TakeoffPro | Tiling takeoff and estimating software for NZ tradies</title>
+<meta name="description" content="Price tiling jobs from plans in minutes. Measure areas, work out tiles, adhesive and grout, and send a tidy quote. Made in New Zealand. From $15 NZD a month.">
+<style>
+  
+  :root {
+    --navy: #0f1e33;
+    --navy-2: #172a45;
+    --accent: #ff8a1f;
+    --accent-dark: #e47100;
+    --text: #1d2430;
+    --muted: #5b6575;
+    --bg-soft: #f4f6f9;
+    --line: #e1e6ee;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--text); line-height: 1.6; font-size: 17px; }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 64px 0; }
+  h1, h2, h3 { line-height: 1.2; }
+  h2 { font-size: 1.9rem; margin-bottom: 12px; }
+  .lead { color: var(--muted); font-size: 1.1rem; max-width: 640px; }
+  .center { text-align: center; }
+  .center .lead { margin: 0 auto; }
+
+  .btn { display: inline-block; padding: 14px 24px; border-radius: 10px; font-weight: 700; text-decoration: none; transition: background .15s, transform .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-dark); }
+  .btn-ghost { border: 2px solid rgba(255,255,255,.35); color: #fff; }
+  .btn-ghost:hover { border-color: #fff; }
+  .btn-outline { border: 2px solid var(--navy); color: var(--navy); }
+  .btn-outline:hover { background: var(--navy); color: #fff; }
+
+  
+  header { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 10; }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: none; gap: 28px; align-items: center; }
+  .nav-links a { text-decoration: none; opacity: .85; }
+  .nav-links a:hover { opacity: 1; }
+  .nav-links .btn { padding: 10px 18px; opacity: 1; }
+  .menu-btn { background: none; border: 0; color: #fff; font-size: 1.6rem; cursor: pointer; }
+  .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--navy); padding: 20px; gap: 18px; }
+
+  
+  .hero { background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; padding: 56px 0 72px; }
+  .hero-grid { display: grid; gap: 40px; align-items: center; }
+  .badge { display: inline-block; background: rgba(255,138,31,.15); color: var(--accent); font-weight: 700; font-size: .85rem; padding: 6px 12px; border-radius: 99px; margin-bottom: 16px; }
+  .hero h1 { font-size: 2.3rem; margin-bottom: 16px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { color: #c6d0de; font-size: 1.15rem; margin-bottom: 28px; }
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-note { margin-top: 14px; font-size: .9rem; color: #8fa0b8; }
+
+  
+  .mock { background: #fff; border-radius: var(--radius); box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden; color: var(--text); }
+  .mock-bar { background: #e9edf3; padding: 10px 14px; display: flex; gap: 6px; }
+  .mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: #c3cad5; display: block; }
+  .mock-body { display: grid; grid-template-columns: 1.4fr 1fr; }
+  .plan { position: relative; height: 230px; background: #fafbfd; background-image: linear-gradient(#e8ecf2 1px, transparent 1px), linear-gradient(90deg, #e8ecf2 1px, transparent 1px); background-size: 20px 20px; border-right: 1px solid var(--line); }
+  .room { position: absolute; border: 2px solid var(--navy); font-size: .7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .room.r1 { left: 8%; top: 10%; width: 48%; height: 45%; background: rgba(255,138,31,.25); border-color: var(--accent-dark); }
+  .room.r2 { left: 56%; top: 10%; width: 34%; height: 45%; }
+  .room.r3 { left: 8%; top: 55%; width: 82%; height: 35%; background: rgba(15,30,51,.08); }
+  .totals { padding: 14px; font-size: .78rem; }
+  .totals h4 { font-size: .8rem; margin-bottom: 8px; }
+  .totals div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 5px 0; }
+  .totals .sum { font-weight: 800; border: 0; color: var(--accent-dark); margin-top: 4px; }
+
+  
+  .steps { display: grid; gap: 20px; margin-top: 36px; }
+  .step { background: var(--bg-soft); border-radius: var(--radius); padding: 26px; }
+  .step-num { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .step h3 { margin-bottom: 6px; }
+  .step p { color: var(--muted); }
+
+  
+  .soft { background: var(--bg-soft); }
+  .features { display: grid; gap: 18px; margin-top: 36px; }
+  .feature { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .feature .icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .feature h3 { font-size: 1.08rem; margin-bottom: 4px; }
+  .feature p { color: var(--muted); font-size: .97rem; }
+
+  
+  .duct { display: grid; gap: 32px; align-items: center; background: var(--navy); color: #fff; border-radius: 20px; padding: 36px 26px; }
+  .duct .badge { margin-bottom: 12px; }
+  .duct p { color: #c6d0de; }
+  .duct ul { list-style: none; margin: 18px 0 24px; }
+  .duct li { padding: 6px 0 6px 28px; position: relative; color: #dfe6f0; }
+  .duct li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+  .duct-art { height: 200px; border-radius: var(--radius); background: var(--navy-2); position: relative; overflow: hidden; }
+  .duct-art span { position: absolute; background: #8fa0b8; border-radius: 4px; }
+
+  
+  .who { display: grid; gap: 14px; margin-top: 30px; grid-template-columns: repeat(2, 1fr); }
+  .who div { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; text-align: center; font-weight: 700; }
+  .who div small { display: block; font-weight: 400; color: var(--muted); font-size: .88rem; }
+
+  
+  .prices { display: grid; gap: 22px; margin-top: 36px; max-width: 760px; margin-left: auto; margin-right: auto; }
+  .price { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 30px; position: relative; display: flex; flex-direction: column; }
+  .price.best { border-color: var(--accent); }
+  .price .tag { position: absolute; top: -13px; left: 30px; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 800; padding: 4px 12px; border-radius: 99px; }
+  .price h3 { font-size: 1.25rem; }
+  .price .amount { font-size: 2.6rem; font-weight: 800; margin: 10px 0 2px; }
+  .price .amount small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .price .sub { color: var(--muted); margin-bottom: 18px; }
+  .price ul { list-style: none; margin-bottom: 26px; flex: 1; }
+  .price li { padding: 6px 0 6px 28px; position: relative; }
+  .price li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-dark); font-weight: 800; }
+  .price .btn { text-align: center; }
+  .price-note { text-align: center; color: var(--muted); font-size: .92rem; margin-top: 22px; }
+
+  
+  .faq { max-width: 760px; margin: 32px auto 0; }
+  details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--accent-dark); font-size: 1.4rem; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details p { color: var(--muted); margin-top: 10px; }
+
+  
+  .cta { background: var(--accent); color: #fff; text-align: center; }
+  .cta h2 { font-size: 2rem; }
+  .cta p { margin: 8px auto 26px; max-width: 560px; }
+  .cta .btn { background: var(--navy); color: #fff; }
+  footer { background: var(--navy); color: #8fa0b8; padding: 36px 0; font-size: .92rem; }
+  .foot { display: flex; flex-direction: column; gap: 10px; }
+  footer a { color: #c6d0de; }
+
+  
+  @media (min-width: 760px) {
+    .hero h1 { font-size: 3rem; }
+    .hero-grid { grid-template-columns: 1.1fr 1fr; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .features { grid-template-columns: repeat(2, 1fr); }
+    .duct { grid-template-columns: 1.2fr 1fr; padding: 48px; }
+    .who { grid-template-columns: repeat(4, 1fr); }
+    .prices { grid-template-columns: repeat(3, 1fr); max-width: 1060px; }
+    .foot { flex-direction: row; justify-content: space-between; }
+  }
+  @media (min-width: 900px) {
+    .nav-links { display: flex; }
+    .menu-btn { display: none; }
+    .features { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo">Takeoff<span>Pro</span></a>
+    <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://tiling-estimator.pages.dev" class="btn btn-accent">Go to app</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge">Tiling Estimator · Made in NZ</span>
+      <h1>Price tiling jobs from plans in <em>minutes</em>, not hours.</h1>
+      <p>Load the PDF plans, find the rooms in one click, and get your tile count, materials and a professional quote. No more scale rulers, calculators and guesswork. Runs right in your web browser.</p>
+      <div class="hero-btns">
+        <a href="https://tiling-estimator.pages.dev" class="btn btn-accent">Go to app</a>
+        <a href="#pricing" class="btn btn-ghost">See pricing</a>
+      </div>
+      <p class="hero-note">From $15 NZD a month. No lock-in contracts.</p>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="mock-bar"><i></i><i></i><i></i></div>
+      <div class="mock-body">
+        <div class="plan">
+          <div class="room r1">Bathroom 6.2 m²</div>
+          <div class="room r2">Ensuite</div>
+          <div class="room r3">Laundry + hall 9.8 m²</div>
+        </div>
+        <div class="totals">
+          <h4>Job summary</h4>
+          <div><span>Floor area</span><b>24.6 m²</b></div>
+          <div><span>Tiles (+10%)</span><b>113</b></div>
+          <div><span>Adhesive</span><b>8 bags</b></div>
+          <div><span>Grout</span><b>3 bags</b></div>
+          <div><span>Labour</span><b>$1,845</b></div>
+          <div class="sum"><span>Quote</span><span>$4,210</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap center">
+    <h2>How it works</h2>
+    <p class="lead">Three steps from a set of plans to a price you can send.</p>
+    <div class="steps" style="text-align:left">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Load your plans</h3>
+        <p>Open the PDF plans (or a photo) and set the scale using any known measurement.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Find the rooms</h3>
+        <p>One click picks out the rooms, walls, doors and windows. Check them in 3D and tweak anything you need.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Get your price</h3>
+        <p>See tiles, materials and labour totalled up, then export a tidy quote for your client.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="soft">
+  <div class="wrap">
+    <div class="center">
+      <h2>Tiling Estimator features</h2>
+      <p class="lead">Everything you need to price a tiling job properly, without the fluff.</p>
+    </div>
+    <div class="features">
+      <div class="feature"><div class="icon">📐</div><h3>Works from your PDF plans</h3><p>Load the plan, set the scale from any known measurement, and you're ready to measure.</p></div>
+      <div class="feature"><div class="icon">🔍</div><h3>One-click room finding</h3><p>It picks out the walls, doors, windows and fittings for you, so you're not tracing every line by hand.</p></div>
+      <div class="feature"><div class="icon">📏</div><h3>Full takeoff</h3><p>Floor m², tiled walls and skirting worked out room by room.</p></div>
+      <div class="feature"><div class="icon">🧊</div><h3>3D room view</h3><p>Spin each room around in 3D to check walls and heights before you price it.</p></div>
+      <div class="feature"><div class="icon">🚿</div><h3>Wet areas and waterproofing</h3><p>Set up showers, falls and wet areas. Waterproofing is based on the WPMA Code of Practice, and you can adjust it to suit.</p></div>
+      <div class="feature"><div class="icon">🧮</div><h3>Tile layout and wastage</h3><p>Pick your tile size and layout to get tile numbers with a realistic waste allowance.</p></div>
+      <div class="feature"><div class="icon">🪣</div><h3>Materials list</h3><p>Adhesive, grout, waterproofing and the rest totalled up, ready to order.</p></div>
+      <div class="feature"><div class="icon">💲</div><h3>Your own rates</h3><p>Set your labour and material prices once. Every job uses your numbers.</p></div>
+      <div class="feature"><div class="icon">🅰️</div><h3>Options A, B and C</h3><p>Give the client a few choices (different tiles or scope) in the one quote.</p></div>
+      <div class="feature"><div class="icon">📄</div><h3>Professional quote PDFs</h3><p>Itemised, lump sum or price only, with solid payment terms included. Set your favourite as the default.</p></div>
+      <div class="feature"><div class="icon">🔒</div><h3>Private profit check</h3><p>See your real margin on the job. Only you see it, never the client.</p></div>
+      <div class="feature"><div class="icon">📷</div><h3>Photo to plan</h3><p>No proper plans? Snap a photo of a sketch and work from that.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="duct">
+      <div>
+        <span class="badge">Coming soon</span>
+        <h2>Duct Designer</h2>
+        <p>Our next tool is for HVAC and ventilation installers. Lay out duct systems on the plans and get your materials and price without the manual counting.</p>
+        <ul>
+          <li>Draw duct runs straight onto the plans</li>
+          <li>Duct sizing based on airflow</li>
+          <li>Automatic list of ducting, fittings and grilles</li>
+          <li>Material and labour pricing in one place</li>
+        </ul>
+        <a href="mailto:hello@example.com?subject=Notify%20me%20about%20Duct%20Designer" class="btn btn-accent">Get notified at launch</a>
+      </div>
+      <div class="duct-art" aria-hidden="true">
+        <span style="left:10%;top:45%;width:80%;height:14px;background:var(--accent)"></span>
+        <span style="left:25%;top:15%;width:12px;height:32%"></span>
+        <span style="left:55%;top:15%;width:12px;height:32%"></span>
+        <span style="left:75%;top:52%;width:12px;height:35%"></span>
+        <span style="left:20%;top:8%;width:24px;height:14px"></span>
+        <span style="left:50%;top:8%;width:24px;height:14px"></span>
+        <span style="left:70%;top:82%;width:24px;height:14px"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap center">
+    <h2>Who it's for</h2>
+    <p class="lead">Anyone who prices tiling work from plans and wants to do it faster and more accurately.</p>
+    <div class="who">
+      <div>Tilers<small>Quote more jobs, faster</small></div>
+      <div>Builders<small>Price the tiling package</small></div>
+      <div>Renovators<small>Bathrooms and kitchens</small></div>
+      <div>Estimators<small>Consistent takeoffs</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="center">
+      <h2>Simple pricing</h2>
+      <p class="lead">Pay monthly, save with yearly, or pay once and own it. Every plan includes every tool we offer.</p>
+    </div>
+    <div class="prices">
+      <div class="price">
+        <h3>Monthly</h3>
+        <div class="amount">$15 <small>NZD / month</small></div>
+        <p class="sub">No lock-in. Cancel any time.</p>
+        <ul>
+          <li>All tools included</li>
+          <li>All updates while subscribed</li>
+          <li>Unlimited jobs and quotes</li>
+          <li>Email support</li>
+        </ul>
+        <a href="#" class="btn btn-outline">Get Monthly</a>
+      </div>
+      <div class="price">
+        <h3>Yearly</h3>
+        <div class="amount">$150 <small>NZD / year</small></div>
+        <p class="sub">Two months free (works out $12.50 a month).</p>
+        <ul>
+          <li>All tools included</li>
+          <li>All updates while subscribed</li>
+          <li>Unlimited jobs and quotes</li>
+          <li>Email support</li>
+        </ul>
+        <a href="#" class="btn btn-outline">Get Yearly</a>
+      </div>
+      <div class="price best">
+        <span class="tag">Best value</span>
+        <h3>Forever</h3>
+        <div class="amount">$499 <small>NZD once</small></div>
+        <p class="sub">Pay once, use it for good.</p>
+        <ul>
+          <li>All tools included</li>
+          <li>Lifetime licence, no renewals</li>
+          <li>Unlimited jobs and quotes</li>
+          <li>Priority email support</li>
+        </ul>
+        <a href="#" class="btn btn-accent">Get Forever</a>
+      </div>
+    </div>
+    <p class="price-note">Prices in NZD incl. GST. Early-bird pricing, so lock it in now.<br>Not sure yet? <a href="https://tiling-estimator.pages.dev">Go to the app</a> and try it first.</p>
+  </div>
+</section>
+
+<section id="faq" class="soft">
+  <div class="wrap">
+    <div class="center"><h2>Questions</h2></div>
+    <div class="faq">
+      <details><summary>Can I try it first?</summary><p>Yes. The app is in beta, so every feature is open while we test it. Go to the app and try it on a real job.</p></details>
+      <details><summary>What plan files can I use?</summary><p>PDF plans are best. You can also work from a photo of a plan or sketch.</p></details>
+      <details><summary>Do I need to install anything?</summary><p>No. It runs in your web browser on a laptop or desktop computer. Just log in and go.</p></details>
+      <details><summary>Where are my jobs and prices kept?</summary><p>On your own device, in your browser. We don't see your jobs, rates or margins.</p></details>
+      <details><summary>Does it check my work meets the code?</summary><p>It's an estimating tool. The waterproofing setup is based on the WPMA Code of Practice, but you're still responsible for making sure the job is done to code.</p></details>
+      <details><summary>What happens if I stop my subscription?</summary><p>You can renew to keep making new quotes and getting updates. You can still open and export your existing jobs.</p></details>
+      <details><summary>Will I get Duct Designer when it launches?</summary><p>Yes. Every plan currently includes every tool, so Duct Designer will be added to your account when it's ready.</p></details>
+      <details><summary>Can I switch plans later?</summary><p>Yes. Get in touch and we'll sort it out so you're not paying twice.</p></details>
+      <details><summary>What if it's not right for me?</summary><p>Try the app first. If something's not working after you buy, email us and we'll make it right.</p></details>
+      <details><summary>Who's behind it?</summary><p>It's made in New Zealand and built alongside a working NZ tiler, so it prices jobs the way tilers actually do.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Stop pricing jobs by hand.</h2>
+    <p>Open the Tiling Estimator and see how much time you get back on your next quote.</p>
+    <a href="https://tiling-estimator.pages.dev" class="btn">Go to app</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="yr"></span> TakeoffPro. All rights reserved. · Made in New Zealand<br><small>Estimates only. Always check quantities and compliance before you quote or build.</small></div>
+    <div><a href="#">Terms of use</a> · <a href="#">Privacy</a> · <a href="mailto:hello@example.com">hello@example.com</a></div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => document.querySelector('.nav-links').classList.remove('open')));
+</script>
+</body>
+</html>
